@@ -117,3 +117,5 @@ eval "$(pyenv init - zsh)"
 
 # opencode
 export PATH=/home/ricalbr/.opencode/bin:$PATH
+
+. "$HOME/.local/share/../bin/env"
