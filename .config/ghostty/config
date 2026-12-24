@@ -1,3 +1,7 @@
+# theme
+theme= GitHub-Dark-High-Contrast
+
+# window specs
 window-padding-x = 8
 window-width = 100
 window-height = 30
@@ -5,19 +9,14 @@ window-decoration = true
 adw-toolbar-style = flat
 window-save-state = "always"
 
-theme= Jellybeans
-
+# font specs
 font-family = JetBrainsMono NL
 font-style = Light
 font-style-italic = Light Italic
 font-style-bold = ExtraBold
 font-style-bold-italic = ExtraBold Italic
-
-# Enable slashed zero.
-font-feature = zero
 font-thicken = true
-
-# Disable ligatures as described here:
+# disable ligatures as described here:
 # https://ghostty.org/docs/config/reference#font-feature
 font-feature = -calt
 font-feature = -liga
