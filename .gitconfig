@@ -1,6 +1,6 @@
 [user]
-    name = ricalbr
-    email = albr.riccardo@gmail.com
+	name = ricalbr
+	email = albr.riccardo@gmail.com
 
 [core]
     editor = nvim
