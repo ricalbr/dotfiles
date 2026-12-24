@@ -1,58 +1,44 @@
 # .zshrc
 # @ricalbr
 
-# THEME {{{
-autoload -Uz colors && colors
 source $ZDOTDIR/themes/thm.zsh
-# }}}
 
-# HISTORY SETTINGS {{{
-export HISTFILE="$ZDOTDIR/.zhistory"    # History filepath
-HISTSIZE=10000
-SAVEHIST=10000
-setopt APPEND_HISTORY                   # allow multiple sessions to append to one history
-setopt BANG_HIST                        # treat ! special during command expansion
-setopt EXTENDED_HISTORY                 # Write history in :start:elasped;command format
+# HISTORY {{{
+HISTFILE="$ZDOTDIR/.zhistory"
+HISTSIZE=60000                          # > SAVEHIST, so duplicates can expire first
+SAVEHIST=50000
 setopt HIST_EXPIRE_DUPS_FIRST           # expire duplicates first when trimming history
-setopt HIST_FIND_NO_DUPS                # When searching history, don't repeat
+setopt HIST_FIND_NO_DUPS                # when searching history, don't repeat
 setopt HIST_IGNORE_DUPS                 # ignore duplicate entries of previous events
-setopt HIST_IGNORE_SPACE                # prefix command with a space to skip it's recording
-setopt HIST_REDUCE_BLANKS               # Remove extra blanks from each command added to history
-setopt HIST_VERIFY                      # Don't execute immediately upon history expansion
-setopt INC_APPEND_HISTORY               # Write to history file immediately, not when shell quits
-setopt SHARE_HISTORY                    # Share history among all sessions
+setopt HIST_IGNORE_SPACE                # prefix command with a space to skip its recording
+setopt HIST_REDUCE_BLANKS               # remove extra blanks from each command
+setopt HIST_VERIFY                      # don't execute immediately upon history expansion
+setopt SHARE_HISTORY                    # timestamped, written immediately, shared by all sessions
 # }}}
 
-# TAB COMPLETION {{{
+# COMPLETION {{{
 autoload -Uz compinit && compinit
-_comp_options+=(globdots)               # Include hidden files.
-setopt complete_in_word                 # cd /ho/sco/tm<TAB> expands to /home/scott/tmp
-setopt autocd                           # cd to a folder just by typing it's name
-setopt menucomplete                     # show completion menu on succesive tab presses
-ZLE_REMOVE_SUFFIX_CHARS=$' \t\n;&'      # These "eat" the auto prior space after a tab complete
+_comp_options+=(globdots)               # include hidden files
+setopt COMPLETE_IN_WORD                 # cd /ho/sco/tm<TAB> expands to /home/scott/tmp
+setopt MENU_COMPLETE                    # insert the first match immediately
+ZLE_REMOVE_SUFFIX_CHARS=$' \t\n;&'      # these "eat" the auto prior space after a tab complete
 
-# completers
 zstyle ':completion:*' completer _extensions _complete _approximate
 zstyle ':completion:*' use-cache on
 zstyle ':completion:*' cache-path "$ZDOTDIR/.zcompcache"
-zstyle ':completion:*' complete true
 zstyle ':completion:*' menu select
 zstyle ':completion:*' complete-options true
 zstyle ':completion:*' file-sort modification
-
-# complete case-insensitive and partial words
-zstyle ':completion:*' matcher-list '' 'm:{a-zA-Z}={A-Za-z}' 'r:|[._-]=* r:|=*' 'l:|=* r:|=*'
-
-# completion decorations
-zstyle ':completion:*:*:*:*:descriptions' format '%F{green}-- %d --%f'
-zstyle ':completion:*:*:*:*:corrections' format '%F{yellow}!- %d (errors: %e) -!%f'
-zstyle ':completion:*:messages' format ' %F{purple} -- %d --%f'
-zstyle ':completion:*:warnings' format ' %F{red}-- no matches found --%f'
-zstyle ':completion:*:descriptions' format '%U%K{yellow} %F{green}-- %F{red} %BNICE!1! %b%f %d --%f%k%u'
-
-# group completion
 zstyle ':completion:*' group-name ''
 zstyle ':completion:*:*:-command-:*:*' group-order alias builtins functions commands
+
+# case-insensitive and partial words
+zstyle ':completion:*' matcher-list '' 'm:{a-zA-Z}={A-Za-z}' 'r:|[._-]=* r:|=*' 'l:|=* r:|=*'
+
+zstyle ':completion:*:descriptions' format '%F{green}-- %d --%f'
+zstyle ':completion:*:corrections' format '%F{yellow}!- %d (errors: %e) -!%f'
+zstyle ':completion:*:messages' format ' %F{magenta}-- %d --%f'
+zstyle ':completion:*:warnings' format ' %F{red}-- no matches found --%f'
 
 # navigate completion menu with Vim keys
 zmodload zsh/complist
@@ -63,59 +49,50 @@ bindkey -M menuselect 'l' vi-forward-char
 # }}}
 
 # MISC {{{
-setopt EXTENDEDGLOB
-setopt INTERACTIVE_COMMENTS     # allow # comments in shell; good for copy/paste
-setopt PROMPT_SUBST
-unsetopt CORRECT_ALL            # I don't care for 'suggestions' from ZSH
-export BLOCK_SIZE="'1"          # Add commas to file sizes
-zmodload zsh/zprof              # Enable zsh built-in profile log
+setopt AUTO_CD                          # cd to a folder just by typing its name
+setopt EXTENDED_GLOB
+setopt INTERACTIVE_COMMENTS             # allow # comments in shell; good for copy/paste
+export BLOCK_SIZE="'1"                  # add thousands separators to file sizes
 # }}}
 
-# ALIASES {{{
 source $ZDOTDIR/aliases/main.zsh
-# }}}
+source $ZDOTDIR/aliases/git.zsh
 
-# BINDKEY {{{
+# KEYBINDINGS {{{
 bindkey -v
 bindkey '\e[3~' delete-char
 bindkey '^p' history-search-backward
 bindkey '^n' history-search-forward
 bindkey ' '  magic-space
 
-# home - navigates to the current root workspace
+# Ctrl+h: go to the root of the current git repo
 function git_root() {
-    BUFFER="cd $(git rev-parse --show-toplevel || echo ".")"
-    zle accept-line
+  BUFFER='cd "$(git rev-parse --show-toplevel)"'
+  zle accept-line
 }
 zle -N git_root
 bindkey '^h' git_root
 
+# Alt+f: file search
 function f_enter() {
   BUFFER="__open-files.sh"
   zle accept-line
 }
-
 zle -N f_enter
-bindkey '^[f' f_enter # Alt+f for file search
-#}}}
+bindkey '^[f' f_enter
+# }}}
 
-# PLUGINS {{{
-source $ZDOTDIR/plugins/fzf.plugin.zsh
-source $ZDOTDIR/plugins/zsh-autosuggestions/zsh-autosuggestions.plugin.zsh
-source $ZDOTDIR/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.plugin.zsh
-
-# [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
-zvm_after_init_commands+=('[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh')
+# TOOLS {{{
+source <(fzf --zsh)
 eval "$(zoxide init zsh)"
 
 export PYENV_ROOT="$HOME/.pyenv"
-[[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
-# echo $PYENV_ROOT
+path=("$PYENV_ROOT/bin" $path)
 eval "$(pyenv init - zsh)"
+
+# login shells source /etc/profile after .zshenv, so put cargo first again
+path=("$CARGO_HOME/bin" $path)
+
+source $ZDOTDIR/plugins/zsh-autosuggestions/zsh-autosuggestions.plugin.zsh
+source $ZDOTDIR/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.plugin.zsh  # keep last
 # }}}
-
-
-# opencode
-export PATH=/home/ricalbr/.opencode/bin:$PATH
-
-. "$HOME/.local/share/../bin/env"
