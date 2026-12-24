@@ -24,3 +24,5 @@ alias dfo='dot fetch origin'
 alias ds='dot status -s'
 alias dsu='dot submodule update --remote --merge'
 alias dnvim='dot commit ~/.config/nvim -m "Update Neovim module"'
+# sync nvim: pull its latest main, then record the new commit in the dotfiles
+alias dsn='dot -C $HOME submodule update --remote --merge .config/nvim && dnvim'
