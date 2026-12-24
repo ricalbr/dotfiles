@@ -5,4 +5,21 @@ window-decoration = true
 adw-toolbar-style = flat
 window-save-state = "always"
 
-theme= Adwaita Dark
+theme= Jellybeans
+
+font-family = JetBrainsMono NL
+font-style = Light
+font-style-italic = Light Italic
+font-style-bold = ExtraBold
+font-style-bold-italic = ExtraBold Italic
+
+# Enable slashed zero.
+font-feature = zero
+font-thicken = true
+
+# Disable ligatures as described here:
+# https://ghostty.org/docs/config/reference#font-feature
+font-feature = -calt
+font-feature = -liga
+font-feature = -dlig
+
