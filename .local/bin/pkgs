@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Install the packages listed in ~/.config/packages, or compare them with this machine.
-# Never removes packages and never edits the lists.
+# Never removes packages. Only `pkgs update` edits the lists, and it only adds lines.
 set -uo pipefail
 export LC_ALL=C
 
@@ -18,6 +18,7 @@ usage() {
   cat <<'EOF'
 Usage: pkgs install [--hardware]   install what is listed but missing
        pkgs diff                   show differences between lists and system
+       pkgs update                 add installed but unlisted packages to the lists
 EOF
 }
 
@@ -90,13 +91,32 @@ cmd_install() {
   return $rc
 }
 
+# Installed names that are in no list and not ignored
+unlisted() {
+  local src=$1
+  comm -13 <({ listed "$src"; listed "$src-hardware"; listed "$src-ignore"; } | sed 's/\[.*//' | sort -u) \
+    <(installed "$src")
+}
+
+cmd_update() {
+  local src list extra
+  for src in "${SOURCES[@]}"; do
+    have "${TOOL[$src]}" || { echo "$src: ${TOOL[$src]} not found, skipped"; continue; }
+    list="$DIR/$src.txt"
+    extra=$(unlisted "$src")
+    [ -n "$extra" ] || continue
+    grep -qxF '# Unsorted' "$list" 2>/dev/null || printf '\n# Unsorted\n' >>"$list"
+    printf '%s\n' "$extra" >>"$list"
+    sed "s/^/$src: added: /" <<<"$extra"
+  done
+  cmd_diff   # what is left: listed but not installed
+}
+
 cmd_diff() {
-  local src list names extra
+  local src list extra
   for src in "${SOURCES[@]}"; do
     if ! have "${TOOL[$src]}"; then echo "$src: ${TOOL[$src]} not found"; continue; fi
-    names=$(listed "$src")
-    [ "$src" = xbps ] && names+=$'\n'$(listed xbps-hardware)
-    extra=$(comm -13 <(sed 's/\[.*//' <<<"$names" | sort -u) <(installed "$src"))
+    extra=$(unlisted "$src")
     [ -z "$extra" ] || sed "s/^/$src: not in list: /" <<<"$extra"
     for list in "$src" $([ "$src" = xbps ] && echo xbps-hardware); do
       missing "$src" "$list" | sed "s/^/$list: not installed: /"
@@ -112,6 +132,7 @@ case "${1:-}" in
       *) usage >&2; exit 2 ;;
     esac ;;
   diff) cmd_diff ;;
+  update) cmd_update ;;
   -h|--help) usage ;;
   *) usage >&2; exit 2 ;;
 esac

@@ -1,0 +1,4 @@
+# Installed here but not wanted in xbps.txt: `pkgs diff` and `pkgs update` skip these.
+libomp
+libomp-devel
+void-live-audio

@@ -30,4 +30,5 @@ alias resetaudio='pulseaudio -k; pulseaudio --start'
 alias onesync='onedrive --sync'
 alias dwone='onedrive --sync --download-only'
 alias upone='onedrive --sync --upload-only'
+alias pkgu='pkgs update'                # add newly installed packages to the tracked lists
 alias update='sudo xbps-install -Syu && flatpak update -y && flatpak uninstall --unused'

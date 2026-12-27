@@ -98,10 +98,12 @@ The lists are in [`~/.config/packages`](.config/packages): `xbps.txt`, `xbps-har
 ```bash
 pkgs diff       # installed but not listed, or listed but not installed
 pkgs install    # install what is missing; safe to re-run
+pkgu            # alias of `pkgs update`: add newly installed packages to the lists
 ```
 
-After installing something you want to keep, add it to its list and commit. `pkgs` never removes
-packages or edits the lists.
+After installing something you want to keep, run `pkgu` and commit. New names go under `# Unsorted`
+at the end of each list. Nothing is ever removed: delete a line yourself when you drop a package.
+Names in `xbps-ignore.txt` are never added.
 
 ## Troubleshooting
 
