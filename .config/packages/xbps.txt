@@ -1,0 +1,180 @@
+# Void packages, one per line. Install with `pkgs install`.
+# Machine-specific packages are in xbps-hardware.txt.
+
+# Base system
+base-system
+void-repo-nonfree
+chrony
+cronie
+cryptsetup
+curl
+dialog
+flatpak
+linux-headers
+lvm2
+mdadm
+mlocate
+void-docs-browse
+wget
+xtools
+
+# Archives and filesystems
+7zip
+fuse-exfat
+gptfdisk
+mtools
+ntfs-3g
+unzip
+xz
+zip
+zstd
+
+# Shell and terminal
+bat
+delta
+eza
+fd
+fzf
+ghostty
+htop
+lynx
+mutt
+nano
+ripgrep
+task
+tmux
+tree
+zoxide
+zsh
+
+# Editors, language servers, linters
+neovim
+vim
+clang-tools-extra
+harper-ls
+lua-language-server
+pyright
+ruff
+rust-analyzer
+texlab
+tinymist
+
+# Development
+base-devel
+autoconf
+automake
+bison
+cargo
+cmake
+flex
+gcc
+git
+go
+libtool
+m4
+make
+meson
+ninja
+nodejs
+pkg-config
+pnpm
+sassc
+
+# Development libraries
+json-glib
+json-glib-devel
+gtksourceview4
+libgomp-devel
+libnsl-devel
+libwebkit2gtk41
+libwebkit2gtk41-devel
+ncurses-devel
+nodejs-devel
+python-devel
+readline-devel
+tk-devel
+tree-sitter-devel
+yaml-cpp-devel
+
+# Desktop
+gdm
+gnome
+gnome-browser-connector
+papirus-icon-theme
+wayclip
+wl-clipboard
+wofi
+xdg-user-dirs
+xdg-user-dirs-gtk
+xdg-utils
+xorg
+
+# File sharing and device backends
+gvfs-afc
+gvfs-afp
+gvfs-goa
+gvfs-gphoto2
+gvfs-smb
+onedrive
+samba
+
+# Network and VPN
+NetworkManager-l2tp
+NetworkManager-openconnect
+NetworkManager-openvpn
+NetworkManager-vpnc
+remmina
+
+# Audio
+alsa-plugins-pulseaudio
+pavucontrol
+pulseaudio
+pulseaudio-utils
+pulsemixer
+
+# Fonts
+font-awesome
+font-fira-ttf
+font-firacode
+font-hack-ttf
+fontmanager
+liberation-fonts-ttf
+noto-fonts-cjk
+noto-fonts-emoji
+noto-fonts-ttf
+noto-fonts-ttf-extra
+ttf-ubuntu-font-family
+
+# Documents and typesetting
+calibre
+pandoc
+pstoedit
+texlive
+texlive-bin
+typst
+zathura
+zathura-pdf-mupdf
+
+# Printing
+cups
+cups-filters
+foomatic-db
+foomatic-db-engine
+gutenprint
+
+# Browsers, media, graphics
+chromium
+ffmpeg
+gimp
+inkscape
+josm
+mpv
+opera
+optipng
+qbittorrent
+vlc
+
+# Other applications
+0ad-data
+gparted
+winetricks

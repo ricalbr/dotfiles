@@ -1,0 +1,117 @@
+#!/usr/bin/env bash
+# Install the packages listed in ~/.config/packages, or compare them with this machine.
+# Never removes packages and never edits the lists.
+set -uo pipefail
+export LC_ALL=C
+
+DIR="${XDG_CONFIG_HOME:-$HOME/.config}/packages"
+
+# Same locations as .zshenv, so this also works before zsh is set up
+export NPM_CONFIG_PREFIX="${NPM_CONFIG_PREFIX:-$HOME/.local/share/npm}"
+export CARGO_HOME="${CARGO_HOME:-$HOME/.local/share/cargo}"
+export PATH="$HOME/.local/bin:$PATH"
+
+SOURCES=(xbps flatpak npm uv cargo)
+declare -A TOOL=([xbps]=xbps-install [flatpak]=flatpak [npm]=npm [uv]=uv [cargo]=cargo)
+
+usage() {
+  cat <<'EOF'
+Usage: pkgs install [--hardware]   install what is listed but missing
+       pkgs diff                   show differences between lists and system
+EOF
+}
+
+have() { command -v "$1" >/dev/null 2>&1; }
+
+# Names in a list, without comments and blank lines
+listed() {
+  [ -r "$DIR/$1.txt" ] || return 0
+  sed -E 's/[[:space:]]*#.*//; s/^[[:space:]]+//; s/[[:space:]]+$//; /^$/d' "$DIR/$1.txt" | sort -u
+}
+
+# Names installed on purpose, one per line
+installed() {
+  case $1 in
+    xbps)    xbps-query -m | while read -r p; do xbps-uhelper getpkgname "$p"; done ;;
+    flatpak) flatpak list --app --columns=application,origin | awk '$2 == "flathub" {print $1}' ;;
+    npm)     npm ls -g --depth=0 --parseable 2>/dev/null | sed -n 's|.*/node_modules/||p' ;;
+    uv)      uv tool list 2>/dev/null | awk '/^[^-[:space:]]/ {print $1}' ;;
+    cargo)   cargo install --list | awk '/^[^[:space:]]/ {print $1}' ;;
+  esac | sort -u
+}
+
+# Listed names that are not installed: missing <source> [list]
+missing() {
+  local src=$1 list=${2:-$1} name have_now
+  if [ "$src" = xbps ]; then   # also count packages installed as dependencies
+    listed "$list" | while read -r name; do
+      xbps-query "$name" >/dev/null 2>&1 || echo "$name"
+    done
+    return
+  fi
+  have_now=$(installed "$src")
+  listed "$list" | while read -r name; do
+    grep -qxF -- "${name%%\[*}" <<<"$have_now" || echo "$name"   # ignore extras: name[extra]
+  done
+}
+
+install_from() {
+  local src=$1 list=${2:-$1} names
+  if ! have "${TOOL[$src]}"; then
+    echo "!! $list: ${TOOL[$src]} not found, skipped (see $DIR/manual.md)" >&2
+    return 1
+  fi
+  mapfile -t names < <(missing "$src" "$list")
+  if [ ${#names[@]} -eq 0 ]; then echo ">> $list: nothing to install"; return 0; fi
+  echo ">> $list: ${names[*]}"
+  case $src in
+    xbps)
+      # the nonfree repository must exist before its packages can be found
+      if [[ " ${names[*]} " == *" void-repo-nonfree "* ]]; then
+        sudo xbps-install -Sy void-repo-nonfree || return 1
+      fi
+      sudo xbps-install -Sy "${names[@]}" ;;
+    flatpak)
+      sudo flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo &&
+        flatpak install --system -y flathub "${names[@]}" ;;
+    npm)   npm install -g "${names[@]}" ;;
+    uv)    local n rc=0; for n in "${names[@]}"; do uv tool install "$n" || rc=1; done; return $rc ;;
+    cargo) cargo install --locked "${names[@]}" ;;
+  esac
+}
+
+cmd_install() {
+  local rc=0 src
+  for src in "${SOURCES[@]}"; do
+    install_from "$src" || rc=1
+    if [ "$src" = xbps ] && [ "$1" = yes ]; then install_from xbps xbps-hardware || rc=1; fi
+  done
+  [ $rc -eq 0 ] || echo "!! Some packages were not installed; fix the errors above and run it again." >&2
+  return $rc
+}
+
+cmd_diff() {
+  local src list names extra
+  for src in "${SOURCES[@]}"; do
+    if ! have "${TOOL[$src]}"; then echo "$src: ${TOOL[$src]} not found"; continue; fi
+    names=$(listed "$src")
+    [ "$src" = xbps ] && names+=$'\n'$(listed xbps-hardware)
+    extra=$(comm -13 <(sed 's/\[.*//' <<<"$names" | sort -u) <(installed "$src"))
+    [ -z "$extra" ] || sed "s/^/$src: not in list: /" <<<"$extra"
+    for list in "$src" $([ "$src" = xbps ] && echo xbps-hardware); do
+      missing "$src" "$list" | sed "s/^/$list: not installed: /"
+    done
+  done
+}
+
+case "${1:-}" in
+  install)
+    case "${2:-}" in
+      '') cmd_install no ;;
+      --hardware) cmd_install yes ;;
+      *) usage >&2; exit 2 ;;
+    esac ;;
+  diff) cmd_diff ;;
+  -h|--help) usage ;;
+  *) usage >&2; exit 2 ;;
+esac

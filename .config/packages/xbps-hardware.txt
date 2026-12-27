@@ -1,0 +1,24 @@
+# Packages for this laptop: Intel graphics, EFI boot, fingerprint reader, YubiKey.
+# Optional. Install with `pkgs install --hardware`; review before using elsewhere.
+
+# Kernel and boot
+linux
+grub-i386-efi
+grub-x86_64-efi
+fwupd
+
+# Intel graphics
+intel-video-accel
+mesa-vulkan-intel
+
+# Power management
+powertop
+tlp
+tlp-rdw
+
+# Fingerprint reader and security keys
+fprintd
+libfido2
+libyubikey
+pam-u2f
+ykclient

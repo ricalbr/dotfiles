@@ -1,0 +1,7 @@
+# Global npm packages.
+@deepseek-ai/dsh
+@marp-team/marp-cli
+@qwen-code/qwen-code
+markdown-pdf
+neovim
+npm

@@ -1,0 +1,3 @@
+# Command-line tools installed with `uv tool install`.
+free-claude-code
+headroom-ai[mcp]

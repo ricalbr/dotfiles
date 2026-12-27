@@ -1,0 +1,2 @@
+# Command-line tools installed with `cargo install`.
+tree-sitter-cli
