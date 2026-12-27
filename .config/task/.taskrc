@@ -1,18 +1,28 @@
-# [Created by task 2.5.1 1/14/2025 11:48:15]
-# Taskwarrior program configuration file.
-# For more documentation, see http://taskwarrior.org or try 'man task', 'man task-color',
-# 'man task-sync' or 'man taskrc'
+# Taskwarrior 3.x configuration. See `man taskrc`, `man task-color`.
+# `task show` lists every setting and highlights the overrides.
 
-# Here is an example of entries that use the default, override and blank values
-#   variable=foo   -- By specifying a value, this overrides the default
-#   variable=      -- By specifying no value, this means no default
-#   #variable=foo  -- By commenting out the line, or deleting it, this uses the default
+# Files (the TASKDATA environment variable takes priority over this)
+data.location=~/Documents/vault/task
+news.version=3.5.0
 
-# Use the command 'task show' to see all defaults and overrides
+# Theme
+include ~/.config/task/github-dark-hc.theme
 
-# Files
-data.location=~/.config/task/task
+# Output
+verbose=affected,blank,context,edit,header,footnote,label,new-id,project,special,sync,recur
+default.command=next
 
-# Color theme (uncomment one to use)
-include dark-gray-256.theme
-news.version=3.4.1
+# Dates
+dateformat=Y-M-D
+dateformat.report=Y-M-D
+dateformat.info=Y-M-D H:N
+dateformat.annotation=Y-M-D
+weekstart=monday
+due=7
+
+# Reports
+report.next.columns=id,start.active,priority,project,tags,due.relative,description.count,urgency
+report.next.labels=ID,*,P,Project,Tags,Due,Description,Urg
+
+report.list.columns=id,start.active,priority,project,tags,recur.indicator,scheduled,due,description.count,urgency
+report.list.labels=ID,*,P,Project,Tags,R,Scheduled,Due,Description,Urg

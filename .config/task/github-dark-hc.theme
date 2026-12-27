@@ -1,0 +1,71 @@
+# GitHub Dark High Contrast theme for Taskwarrior 3.x
+# color1-15 come from the terminal palette, so they match the Ghostty theme.
+# color23x are fixed dark greys, used only for subtle backgrounds.
+#
+#   red = overdue/errors   yellow = due soon   green = active/done
+#   blue = headers/scheduled   purple = blocking   cyan = +next   grey = muted
+
+# First match wins when rules set the same attribute
+rule.precedence.color=deleted,completed,active,overdue,due.today,due,blocked,blocking,tag.,uda.,scheduled,recurring,keyword.,project.,tagged
+
+# General
+color=on
+color.label=bold color12
+color.label.sort=bold color14
+color.alternate=on color234
+color.header=color8
+color.footnote=color8
+color.warning=bold color3
+color.error=bold color1
+color.debug=color8
+
+# Task state
+color.active=bold color10 on color236
+color.completed=color8
+color.deleted=color8
+color.blocked=color8
+color.blocking=color5
+color.scheduled=color4
+color.recurring=
+color.until=
+color.tagged=
+color.project.none=
+color.tag.none=
+color.tag.next=bold color14
+
+# Due
+color.overdue=bold color1
+color.due.today=bold color11
+color.due=color3
+
+# Priority
+color.uda.priority.H=bold color15
+color.uda.priority.M=
+color.uda.priority.L=color7
+
+# Reports
+color.burndown.pending=on color1
+color.burndown.started=on color3
+color.burndown.done=on color2
+color.history.add=color232 on color4
+color.history.done=color232 on color2
+color.history.delete=color232 on color1
+color.summary.bar=color232 on color2
+color.summary.background=color15 on color238
+
+# Calendar
+color.calendar.today=bold color232 on color4
+color.calendar.due=color232 on color3
+color.calendar.due.today=bold color232 on color11
+color.calendar.overdue=bold color232 on color1
+color.calendar.scheduled=color232 on color6
+color.calendar.holiday=color5
+color.calendar.weekend=color8
+color.calendar.weeknumber=color8
+
+# Sync / undo
+color.sync.added=color2
+color.sync.changed=color3
+color.sync.rejected=color1
+color.undo.before=color1
+color.undo.after=color2
