@@ -14,6 +14,8 @@ setopt HIST_IGNORE_SPACE                # prefix command with a space to skip it
 setopt HIST_REDUCE_BLANKS               # remove extra blanks from each command
 setopt HIST_VERIFY                      # don't execute immediately upon history expansion
 setopt SHARE_HISTORY                    # timestamped, written immediately, shared by all sessions
+setopt APPEND_HISTORY
+setopt INC_APPEND_HISTORY
 # }}}
 
 # COMPLETION {{{
