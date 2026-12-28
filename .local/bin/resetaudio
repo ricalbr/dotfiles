@@ -1,0 +1,37 @@
+#!/bin/sh
+# Switch audio back to the built-in speakers/headphones when PulseAudio
+# stays stuck on HDMI after the cable is unplugged (or after a reboot).
+#
+# Setting the profile explicitly also makes PulseAudio save it, replacing the
+# stale HDMI profile that module-card-restore would reload at the next boot.
+
+export LC_ALL=C
+
+DEV="pci-0000_00_1f.3"
+CARD="alsa_card.$DEV"
+SINK="alsa_output.$DEV.analog-stereo"
+PROFILE="output:analog-stereo+input:analog-stereo"
+
+die() { echo "resetaudio: $*" >&2; exit 1; }
+
+pactl info >/dev/null 2>&1 || pulseaudio --start || die "PulseAudio is not running"
+
+pactl set-card-profile "$CARD" "$PROFILE" || die "cannot set the analog profile"
+
+# Use the headphones if they are plugged in, the speakers otherwise
+if pactl list sinks | grep 'analog-output-headphones:' | grep -q 'not available'; then
+    PORT="analog-output-speaker"
+else
+    PORT="analog-output-headphones"
+fi
+
+pactl set-sink-port "$SINK" "$PORT" || die "cannot select $PORT"
+pactl set-default-sink "$SINK" || die "cannot set the default output"
+pactl set-sink-mute "$SINK" 0
+
+# Bring along anything that is already playing
+pactl list short sink-inputs | while read -r id _; do
+    pactl move-sink-input "$id" "$SINK" 2>/dev/null
+done
+
+echo "Audio output: $PORT"
