@@ -13,7 +13,26 @@ export LC_ALL=C
 
 die() { echo "resetaudio: $*" >&2; exit 1; }
 
-pactl info >/dev/null 2>&1 || pulseaudio --start 2>/dev/null || die "no audio server running"
+daemons() { pgrep -x -u "$(id -u)" pulseaudio; }
+
+# Restart PulseAudio if it is unreachable or if several daemons are running.
+# Leftovers cannot be stopped on their own: when one exits it deletes the
+# socket it shares with the active daemon, so stop them all and start one.
+if [ "$(daemons | wc -l)" -gt 1 ] || ! pactl info >/dev/null 2>&1; then
+    # Autospawn may bring one back by itself, which is fine
+    for pid in $(daemons); do
+        kill "$pid" 2>/dev/null
+        tries=0
+        while kill -0 "$pid" 2>/dev/null; do
+            tries=$((tries + 1))
+            [ "$tries" -le 50 ] || die "PulseAudio (PID $pid) does not stop"
+            sleep 0.1
+        done
+        echo "Stopped PulseAudio (PID $pid)"
+    done
+    pulseaudio --start 2>/dev/null
+    pactl info >/dev/null 2>&1 || die "no audio server running"
+fi
 
 # Prints: card name, ALSA card number, profile, port
 find_output() {
